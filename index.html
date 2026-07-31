@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag Voting Arena - Com Destaques e Vencedoras por Etapa</title>
+    <style>
+        :root {
+            --bg-color: #0f0716;
+            --card-bg: #1a0f28;
+            --accent-pink: #d946ef;
+            --accent-purple: #8b5cf6;
+            --accent-gold: #f59e0b;
+            --text-color: #f3e8ff;
+            --border-color: #3b2063;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        p.subtitle {
+            color: #a78bfa;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        section:last-of-type {
+            border-bottom: none;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--accent-pink);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-stage {
+            background-color: var(--accent-purple);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+
+        /* Inputs */
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"], input[type="number"] {
+            background-color: #26153b;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: #fff;
+            padding: 10px 14px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--accent-pink);
+        }
+
+        input[type="text"] {
+            flex: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+
+        /* Lista de Drags */
+        .drag-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .drag-tag {
+            background-color: #2e1747;
+            border: 1px solid var(--accent-purple);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drag-tag button {
+            background: none;
+            border: none;
+            color: #ef4444;
+            padding: 0;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* Tabela */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #231238;
+            color: var(--accent-pink);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        td.drag-name {
+            text-align: left;
+            font-weight: bold;
+            color: #ebd5ff;
+        }
+
+        .input-score {
+            width: 55px;
+            text-align: center;
+        }
+
+        .score-normal {
+            color: #c084fc;
+        }
+
+        /* Maior nota em rosa */
+        .score-highest {
+            color: var(--accent-pink) !important;
+            font-weight: bold;
+            font-size: 1.05rem;
+            text-shadow: 0 0 8px rgba(217, 70, 239, 0.5);
+        }
+
+        .score-total {
+            color: var(--accent-gold);
+            font-weight: bold;
+            background-color: rgba(245, 158, 11, 0.05);
+        }
+
+        /* Linha do Rodapé (Vencedora por Etapa) */
+        tfoot tr td {
+            background-color: #170a24;
+            border-top: 2px solid var(--accent-purple);
+            font-size: 0.8rem;
+            vertical-align: top;
+            padding: 8px 4px;
+        }
+
+        .winner-cell {
+            color: var(--accent-pink);
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .winner-cell .score-tag {
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+        }
+
+        .actions-stage {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Vencedora Final */
+        .winner-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn-winner {
+            background: linear-gradient(135deg, var(--accent-gold), #d97706);
+            color: #000;
+            font-size: 1.1rem;
+            padding: 14px 28px;
+            width: 100%;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .winner-box {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 2px solid var(--accent-gold);
+            border-radius: 12px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .winner-name {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Drag Crown Arena</h1>
+            <p class="subtitle">Acompanhamento das 5 Etapas em Tempo Real</p>
+        </header>
+
+        <!-- ETAPA 1: Cadastro -->
+        <section id="setupSection">
+            <h2>1. Cadastrar Participantes</h2>
+            <div class="input-group">
+                <input type="text" id="dragNameInput" placeholder="Nome da Drag" />
+                <button onclick="addDrag()">Adicionar</button>
+            </div>
+            <ul class="drag-list" id="dragList"></ul>
+        </section>
+
+        <!-- ETAPA 2: Quadro de Notas -->
+        <section>
+            <h2>
+                2. Votação por Etapa 
+                <span class="badge-stage" id="stageBadge">Etapa 1 de 5</span>
+            </h2>
+            <div class="table-container">
+                <table id="votingTable">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Drag</th>
+                            <th>Lip Sync</th>
+                            <th>E2</th>
+                            <th>E3</th>
+                            <th>E4</th>
+                            <th>E5</th>
+                            <th>Soma</th>
+                        </tr>
+                    </thead>
+                    <tbody id="votingBody">
+                        <tr>
+                            <td colspan="7" style="color: #9ca3af;">Cadastre as drags para iniciar a votação.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot id="votingFoot"></tfoot>
+                </table>
+            </div>
+
+            <div class="actions-stage">
+                <button class="btn-reset" onclick="resetCompetition()">🗑️ Reiniciar Tudo</button>
+                <button id="btnNextStage" onclick="nextStage()">Finalizar Etapa Atual</button>
+            </div>
+        </section>
+
+        <!-- ETAPA 3: Resultado Geral -->
+        <section class="winner-section">
+            <button class="btn-winner" onclick="calculateGrandWinner()">👑 Revelar Grande Vencedora Geral 👑</button>
+            
+            <div class="winner-box" id="winnerBox">
+                <span style="font-size: 0.9rem; text-transform: uppercase; color: #fef08a;">A Grande Campeã é...</span>
+                <div class="winner-name" id="winnerName">-</div>
+                <span id="winnerScore" style="color: #d1d5db; font-size: 0.95rem;"></span>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let drags = [];
+        let currentStage = 0;
+        let tempCurrentScores = [];
+
+        window.onload = function() {
+            loadSavedData();
+        };
+
+        function saveData() {
+            const dataToSave = {
+                drags: drags,
+                currentStage: currentStage,
+                tempCurrentScores: tempCurrentScores
+            };
+            localStorage.setItem('dragVotingData', JSON.stringify(dataToSave));
+        }
+
+        function loadSavedData() {
+            const saved = localStorage.getItem('dragVotingData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                drags = parsed.drags || [];
+                currentStage = parsed.currentStage || 0;
+                tempCurrentScores = parsed.tempCurrentScores || drags.map(() => 0);
+
+                updateStageUI();
+                renderTags();
+                renderTable();
+            }
+        }
+
+        function addDrag() {
+            const input = document.getElementById('dragNameInput');
+            const name = input.value.trim();
+
+            if (!name) {
+                alert("Digite o nome da Drag!");
+                return;
+            }
+
+            if (drags.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+                alert("Esta Drag já está cadastrada!");
+                return;
+            }
+
+            drags.push({
+                name: name,
+                scores: [0, 0, 0, 0, 0]
+            });
+
+            tempCurrentScores.push(0);
+            input.value = '';
+
+            saveData();
+            renderTags();
+            renderTable();
+        }
+
+        function removeDrag(index) {
+            drags.splice(index, 1);
+            tempCurrentScores.splice(index, 1);
+            saveData();
+            renderTags();
+            renderTable();
+            document.getElementById('winnerBox').style.display = 'none';
+        }
+
+        function renderTags() {
+            const list = document.getElementById('dragList');
+            list.innerHTML = '';
+
+            drags.forEach((drag, index) => {
+                const li = document.createElement('li');
+                li.className = 'drag-tag';
+                li.innerHTML = `
+                    ${drag.name}
+                    ${currentStage === 0 ? `<button onclick="removeDrag(${index})" title="Remover">&times;</button>` : ''}
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function handleScoreInput(dragIndex, value) {
+            const val = parseFloat(value);
+            tempCurrentScores[dragIndex] = isNaN(val) ? 0 : val;
+            saveData();
+            renderTable(); // Atualiza a soma em tempo real
+        }
+
+        // Descobre a maior nota de cada etapa para destacar
+        function getMaxScoresPerStage() {
+            let maxScores = [-1, -1, -1, -1, -1];
+            for (let s = 0; s < currentStage; s++) {
+                drags.forEach(drag => {
+                    if (drag.scores[s] > maxScores[s]) {
+                        maxScores[s] = drag.scores[s];
+                    }
+                });
+            }
+            return maxScores;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('votingBody');
+            const tfoot = document.getElementById('votingFoot');
+            
+            if (drags.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="color: #9ca3af;">Cadastre as drags para iniciar a votação.</td></tr>';
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            const maxScores = getMaxScoresPerStage();
+
+            drags.forEach((drag, index) => {
+                const tr = document.createElement('tr');
+                let columnsHTML = `<td class="drag-name">${drag.name}</td>`;
+                let sum = 0;
+
+                for (let s = 0; s < 5; s++) {
+                    if (s < currentStage) {
+                        const score = drag.scores[s];
+                        sum += score;
+                        // Destaca em rosa se for a maior nota da etapa (e maior que zero)
+                        const isHighest = (score === maxScores[s] && score > 0);
+                        const scoreClass = isHighest ? 'score-highest' : 'score-normal';
+
+                        columnsHTML += `<td class="${scoreClass}">${score}</td>`;
+                    } else if (s === currentStage) {
+                        const currentTempScore = tempCurrentScores[index] || 0;
+                        sum += currentTempScore;
+                        columnsHTML += `
+                            <td>
+                                <input 
+                                    type="number" 
+                                    class="input-score" 
+                                    min="0" 
+                                    max="10" 
+                                    step="0.1" 
+                                    value="${tempCurrentScores[index]}" 
+                                    onchange="handleScoreInput(${index}, this.value)"
+                                />
+                            </td>`;
+                    } else {
+                        columnsHTML += `<td style="color: #4b5563;">-</td>`;
+                    }
+                }
+
+                // Coluna de Soma Acumulada
+                const roundedSum = Math.round(sum * 100) / 100;
+                columnsHTML += `<td class="score-total">${roundedSum}</td>`;
+
+                tr.innerHTML = columnsHTML;
+                tbody.appendChild(tr);
+            });
+
+            // Renderizar Rodapé com as Vencedoras de Cada Etapa
+            renderFootWinners(maxScores);
+        }
+
+        // Renderiza o rodapé com a Vencedora de cada Etapa
+        function renderFootWinners(maxScores) {
+            const tfoot = document.getElementById('votingFoot');
+            let footHTML = `<tr><td style="font-weight: bold; color: var(--accent-pink); text-align: left;">🏆 Vencedora da Etapa:</td>`;
+
+            for (let s = 0; s < 5; s++) {
+                if (s < currentStage) {
+                    const topScore = maxScores[s];
+                    if (topScore > 0) {
+                        // Filtra quem teve a maior nota na etapa
+                        const stageWinners = drags.filter(d => d.scores[s] === topScore);
+                        
+                        if (stageWinners.length === 1) {
+                            footHTML += `
+                                <td>
+                                    <div class="winner-cell">
+                                        <span>👑 ${stageWinners[0].name}</span>
+                                        <span class="score-tag">(${topScore} pts)</span>
+                                    </div>
+                                </td>`;
+                        } else {
+                            footHTML += `
+                                <td>
+                                    <div class="winner-cell" style="color: var(--accent-gold);">
+                                        <span>Empate (${stageWinners.length})</span>
+                                        <span class="score-tag">(${topScore} pts)</span>
+                                    </div>
+                                </td>`;
+                        }
+                    } else {
+                        footHTML += `<td>-</td>`;
+                    }
+                } else {
+                    footHTML += `<td>-</td>`;
+                }
+            }
+
+            footHTML += `<td>-</td></tr>`;
+            tfoot.innerHTML = footHTML;
+        }
+
+        function updateStageUI() {
+            const btn = document.getElementById('btnNextStage');
+            const badge = document.getElementById('stageBadge');
+
+            if (currentStage < 5) {
+                badge.textContent = `Etapa ${currentStage + 1} de 5`;
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            } else {
+                badge.textContent = `Concluído (5/5)`;
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            }
+        }
+
+        function nextStage() {
+            if (drags.length === 0) {
+                alert("Cadastre as drags antes de iniciar!");
+                return;
+            }
+
+            // Grava as notas temporárias na etapa atual
+            drags.forEach((drag, index) => {
+                drag.scores[currentStage] = tempCurrentScores[index];
+            });
+
+            if (currentStage < 4) {
+                currentStage++;
+                tempCurrentScores = drags.map(() => 0);
+            } else {
+                currentStage = 5; // Finalizado
+                alert("Todas as 5 etapas foram concluídas! Clique em 'Revelar Grande Vencedora Geral'.");
+            }
+
+            saveData();
+            updateStageUI();
+            renderTags();
+            renderTable();
+        }
+
+        function calculateGrandWinner() {
+            if (drags.length === 0) {
+                alert("Nenhuma drag cadastrada para calcular o resultado!");
+                return;
+            }
+
+            if (currentStage < 5) {
+                drags.forEach((drag, index) => {
+                    drag.scores[currentStage] = tempCurrentScores[index];
+                });
+                saveData();
+            }
+
+            let winner = null;
+            let maxTotal = -1;
+            let isTie = false;
+
+            drags.forEach(drag => {
+                const totalScore = drag.scores.reduce((acc, curr) => acc + curr, 0);
+                const roundedTotal = Math.round(totalScore * 100) / 100;
+
+                if (roundedTotal > maxTotal) {
+                    maxTotal = roundedTotal;
+                    winner = drag;
+                    isTie = false;
+                } else if (roundedTotal === maxTotal && maxTotal > 0) {
+                    isTie = true;
+                }
+            });
+
+            const winnerBox = document.getElementById('winnerBox');
+            const winnerNameEl = document.getElementById('winnerName');
+            const winnerScoreEl = document.getElementById('winnerScore');
+
+            winnerBox.style.display = 'block';
+
+            if (isTie) {
+                winnerNameEl.textContent = "Houve um Empate Geral!";
+                winnerScoreEl.textContent = `Duas ou mais drags empataram com total de ${maxTotal} pontos.`;
+            } else if (winner) {
+                winnerNameEl.textContent = winner.name;
+                winnerScoreEl.textContent = `Pontuação Total Acumulada: ${maxTotal} pts (Soma das 5 Etapas)`;
+            }
+        }
+
+        function resetCompetition() {
+            if (confirm("Tem certeza que deseja apagar todos os dados e reiniciar a votação do zero?")) {
+                localStorage.removeItem('dragVotingData');
+                drags = [];
+                currentStage = 0;
+                tempCurrentScores = [];
+                document.getElementById('winnerBox').style.display = 'none';
+                updateStageUI();
+                renderTags();
+                renderTable();
+            }
+        }
+    </script>
+</body>
+</html>
