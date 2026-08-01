@@ -3,36 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drag Voting Arena - Com Destaques e Vencedoras por Etapa</title>
+    <title>Drag Crown Arena - Jurados</title>
     <style>
         :root {
-            --bg-color: #0f0716;
-            --card-bg: #1a0f28;
+            /* Paleta Pastel Arco-Íris */
+            --rosa: #FFD6E8;
+            --laranja: #FFE3C2;
+            --amarelo: #FFF6C2;
+            --verde: #D6F5D6;
+            --azul: #CDEBFF;
+            --roxo: #E4D6FF;
+
+            /* Fundo Roxo Transparente */
+            --card-bg: rgba(45, 16, 75, 0.35); 
             --accent-pink: #d946ef;
             --accent-purple: #8b5cf6;
             --accent-gold: #f59e0b;
-            --text-color: #f3e8ff;
-            --border-color: #3b2063;
+            --text-color: #2e1065;
+            --border-color: rgba(139, 92, 246, 0.4);
         }
 
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        html, body {
+            min-height: 100vh;
+            width: 100%;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Fundo Gradiente Pastel */
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
+            position: relative;
+            background: linear-gradient(
+                170deg,
+                var(--rosa) 0%,
+                var(--laranja) 20%,
+                var(--amarelo) 40%,
+                var(--verde) 60%,
+                var(--azul) 80%,
+                var(--roxo) 100%
+            );
+            background-attachment: fixed;
             display: flex;
             justify-content: center;
+            align-items: flex-start;
+            padding: 30px 15px;
+            color: var(--text-color);
         }
 
+        .glow {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255,255,255,0.6), transparent 40%),
+                radial-gradient(circle at 80% 30%, rgba(255,255,255,0.45), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(255,255,255,0.55), transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .icon {
+            position: fixed;
+            opacity: 0.35;
+            animation: flutuar 8s ease-in-out infinite;
+            color: white;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-18px) rotate(6deg); }
+        }
+
+        .icon:nth-child(odd) { animation-duration: 10s; }
+        .icon:nth-child(3n) { animation-duration: 7s; animation-delay: -2s; }
+        .icon:nth-child(4n) { animation-delay: -4s; }
+
         .container {
+            position: relative;
+            z-index: 1;
             width: 100%;
-            max-width: 850px;
+            max-width: 980px;
             background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border-color);
-            border-radius: 16px;
+            border-radius: 20px;
             padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 15px 35px rgba(88, 28, 135, 0.15);
         }
 
         header {
@@ -41,25 +105,32 @@
         }
 
         h1 {
-            font-size: 2rem;
+            font-size: 2.5rem;
             margin: 0;
-            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             text-transform: uppercase;
+            font-weight: 800;
         }
 
+        /* Cores inspiradas na Bandeira Arco-Íris */
+        .h1-red { color: #e11d48; }
+        .h1-orange { color: #f97316; }
+        .h1-yellow { color: #eab308; }
+        .h1-green { color: #22c55e; }
+        .h1-blue { color: #06b6d4; }
+        .h1-purple { color: #a855f7; }
+
         p.subtitle {
-            color: #a78bfa;
-            font-size: 0.9rem;
-            margin-top: 5px;
+            color: #6b21a8;
+            font-size: 0.95rem;
+            margin-top: 6px;
+            font-weight: 600;
         }
 
         section {
             margin-bottom: 25px;
             padding-bottom: 20px;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
         }
 
         section:last-of-type {
@@ -67,41 +138,43 @@
         }
 
         h2 {
-            font-size: 1.2rem;
-            color: var(--accent-pink);
+            font-size: 1.25rem;
+            color: #581c87;
             margin-bottom: 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            font-weight: 700;
         }
 
         .badge-stage {
             background-color: var(--accent-purple);
             color: #fff;
-            padding: 4px 12px;
+            padding: 4px 14px;
             border-radius: 12px;
             font-size: 0.85rem;
         }
 
-        /* Inputs */
         .input-group {
             display: flex;
             gap: 10px;
         }
 
         input[type="text"], input[type="number"] {
-            background-color: #26153b;
+            background-color: rgba(255, 255, 255, 0.55);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            color: #fff;
-            padding: 10px 14px;
-            font-size: 1rem;
+            color: #2e1065;
+            padding: 8px 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
             outline: none;
-            transition: border-color 0.3s;
+            transition: all 0.3s ease;
         }
 
         input[type="text"]:focus, input[type="number"]:focus {
             border-color: var(--accent-pink);
+            background-color: rgba(255, 255, 255, 0.85);
         }
 
         input[type="text"] {
@@ -126,11 +199,10 @@
 
         .btn-reset {
             background: #ef4444;
-            font-size: 0.8rem;
-            padding: 6px 12px;
+            font-size: 0.85rem;
+            padding: 8px 14px;
         }
 
-        /* Lista de Drags */
         .drag-list {
             list-style: none;
             padding: 0;
@@ -141,11 +213,13 @@
         }
 
         .drag-tag {
-            background-color: #2e1747;
+            background-color: rgba(255, 255, 255, 0.6);
             border: 1px solid var(--accent-purple);
-            padding: 6px 12px;
+            color: #3b0764;
+            padding: 6px 14px;
             border-radius: 20px;
             font-size: 0.9rem;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -156,11 +230,10 @@
             border: none;
             color: #ef4444;
             padding: 0;
-            font-size: 1rem;
+            font-size: 1.1rem;
             cursor: pointer;
         }
 
-        /* Tabela */
         .table-container {
             overflow-x: auto;
         }
@@ -172,58 +245,93 @@
         }
 
         th, td {
-            padding: 10px;
+            padding: 10px 6px;
             text-align: center;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.15);
+            vertical-align: middle;
         }
 
         th {
-            background-color: #231238;
-            color: var(--accent-pink);
+            background-color: rgba(88, 28, 135, 0.25);
+            color: #4c1d95;
             font-size: 0.85rem;
             text-transform: uppercase;
+            font-weight: 700;
         }
 
         td.drag-name {
             text-align: left;
             font-weight: bold;
-            color: #ebd5ff;
+            color: #3b0764;
+            min-width: 120px;
         }
 
-        .input-score {
-            width: 55px;
+        .judges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            min-width: 130px;
+        }
+
+        .judge-input-wrap {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.45);
+            padding: 3px 5px;
+            border-radius: 6px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .judge-label {
+            font-size: 0.7rem;
+            color: #581c87;
+            font-weight: bold;
+        }
+
+        .input-score-judge {
+            width: 42px;
             text-align: center;
+            padding: 4px 2px !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Estilo quando o jurado digita a nota: Fica Dourado e Oculta o Texto */
+        .input-score-judge.has-value {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            color: transparent !important;
+            border-color: #b45309 !important;
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.5);
         }
 
         .score-normal {
-            color: #c084fc;
+            color: #581c87;
+            font-weight: 600;
         }
 
-        /* Maior nota em rosa */
         .score-highest {
-            color: var(--accent-pink) !important;
+            color: #c026d3 !important;
             font-weight: bold;
             font-size: 1.05rem;
-            text-shadow: 0 0 8px rgba(217, 70, 239, 0.5);
+            text-shadow: 0 0 4px rgba(217, 70, 239, 0.4);
         }
 
         .score-total {
-            color: var(--accent-gold);
+            color: #b45309;
             font-weight: bold;
-            background-color: rgba(245, 158, 11, 0.05);
+            background-color: rgba(245, 158, 11, 0.15);
+            font-size: 1.05rem;
         }
 
-        /* Linha do Rodapé (Vencedora por Etapa) */
         tfoot tr td {
-            background-color: #170a24;
+            background-color: rgba(255, 255, 255, 0.35);
             border-top: 2px solid var(--accent-purple);
             font-size: 0.8rem;
-            vertical-align: top;
-            padding: 8px 4px;
+            padding: 10px 4px;
         }
 
         .winner-cell {
-            color: var(--accent-pink);
+            color: #9333ea;
             font-weight: bold;
             display: flex;
             flex-direction: column;
@@ -232,18 +340,17 @@
         }
 
         .winner-cell .score-tag {
-            color: var(--accent-gold);
+            color: #b45309;
             font-size: 0.75rem;
         }
 
         .actions-stage {
-            margin-top: 15px;
+            margin-top: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        /* Vencedora Final */
         .winner-section {
             text-align: center;
             margin-top: 20px;
@@ -251,7 +358,7 @@
 
         .btn-winner {
             background: linear-gradient(135deg, var(--accent-gold), #d97706);
-            color: #000;
+            color: #fff;
             font-size: 1.1rem;
             padding: 14px 28px;
             width: 100%;
@@ -265,15 +372,15 @@
             display: none;
             margin-top: 20px;
             padding: 20px;
-            background: rgba(245, 158, 11, 0.1);
+            background: rgba(255, 255, 255, 0.55);
             border: 2px solid var(--accent-gold);
             border-radius: 12px;
             animation: fadeIn 0.5s ease-in-out;
         }
 
         .winner-name {
-            font-size: 2rem;
-            color: var(--accent-gold);
+            font-size: 2.2rem;
+            color: #b45309;
             font-weight: bold;
             margin-top: 5px;
         }
@@ -286,23 +393,37 @@
 </head>
 <body>
 
+    <div class="glow"></div>
+
+    <!-- Ícones Decorativos -->
+    <svg class="icon" style="top:8%; left:10%; width:42px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C1.1 10.6 1.5 7.5 4 5.9c2.1-1.3 4.6-.7 6 1.1.5.6.9 1.3 2 1.3s1.5-.7 2-1.3c1.4-1.8 3.9-2.4 6-1.1 2.5 1.6 2.9 4.7 1.3 7-2.6 3.75-9.3 8.1-9.3 8.1z"/></svg>
+    <svg class="icon" style="top:65%; left:6%; width:30px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C1.1 10.6 1.5 7.5 4 5.9c2.1-1.3 4.6-.7 6 1.1.5.6.9 1.3 2 1.3s1.5-.7 2-1.3c1.4-1.8 3.9-2.4 6-1.1 2.5 1.6 2.9 4.7 1.3 7-2.6 3.75-9.3 8.1-9.3 8.1z"/></svg>
+    <svg class="icon" style="top:15%; left:80%; width:36px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.3 7-6.3-3.5L5.7 21.2l1.3-7-5-4.9 7.1-.7L12 2z"/></svg>
+    <svg class="icon" style="top:80%; left:75%; width:26px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6L22 9.3l-5 4.9 1.3 7-6.3-3.5L5.7 21.2l1.3-7-5-4.9 7.1-.7L12 2z"/></svg>
+    <svg class="icon" style="top:30%; left:45%; width:60px;" viewBox="0 0 24 24" fill="currentColor"><path d="M19 18H6a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 16.2 8.1 4.5 4.5 0 0 1 19 18z"/></svg>
+
+    <!-- App de Votação -->
     <div class="container">
         <header>
-            <h1>Drag Crown Arena</h1>
-            <p class="subtitle">Acompanhamento das 5 Etapas em Tempo Real</p>
+            <h1>
+                <span class="h1-red">D</span><span class="h1-orange">r</span><span class="h1-yellow">a</span><span class="h1-green">g</span>
+                <span style="margin: 0 4px;"></span>
+                <span class="h1-blue">P</span><span class="h1-purple">a</span><span class="h1-red">r</span><span class="h1-orange">t</span><span class="h1-yellow">y</span> 🌈
+            </h1>
+            <p class="subtitle">© 2026 - Criado por Santiago Zafalon</p>
         </header>
 
-        <!-- ETAPA 1: Cadastro -->
+        <!-- Cadastro de Participantes -->
         <section id="setupSection">
-            <h2>1. Cadastrar Participantes</h2>
+            <h2>Participantes</h2>
             <div class="input-group">
-                <input type="text" id="dragNameInput" placeholder="Nome da Drag" />
-                <button onclick="addDrag()">Adicionar</button>
+                <input type="text" id="dragNameInput" placeholder="Seu nome" />
+                <button onclick="addDrag()">Incluir</button>
             </div>
             <ul class="drag-list" id="dragList"></ul>
         </section>
 
-        <!-- ETAPA 2: Quadro de Notas -->
+        <!-- Quadro de Votação -->
         <section>
             <h2>
                 2. Votação por Etapa 
@@ -323,7 +444,7 @@
                     </thead>
                     <tbody id="votingBody">
                         <tr>
-                            <td colspan="7" style="color: #9ca3af;">Cadastre as drags para iniciar a votação.</td>
+                            <td colspan="7" style="color: #6b21a8;">Cadastre as drags para iniciar a votação.</td>
                         </tr>
                     </tbody>
                     <tfoot id="votingFoot"></tfoot>
@@ -336,14 +457,14 @@
             </div>
         </section>
 
-        <!-- ETAPA 3: Resultado Geral -->
+        <!-- Vencedora Geral -->
         <section class="winner-section">
-            <button class="btn-winner" onclick="calculateGrandWinner()">👑 Revelar Grande Vencedora Geral 👑</button>
+            <button class="btn-winner" onclick="calculateGrandWinner()">👑 Grande Vencedora 👑</button>
             
             <div class="winner-box" id="winnerBox">
-                <span style="font-size: 0.9rem; text-transform: uppercase; color: #fef08a;">A Grande Campeã é...</span>
+                <span style="font-size: 0.9rem; text-transform: uppercase; color: #b45309; font-weight: bold;">A Grande Campeã é...</span>
                 <div class="winner-name" id="winnerName">-</div>
-                <span id="winnerScore" style="color: #d1d5db; font-size: 0.95rem;"></span>
+                <span id="winnerScore" style="color: #4c1d95; font-size: 0.95rem; font-weight: 600;"></span>
             </div>
         </section>
     </div>
@@ -352,6 +473,8 @@
         let drags = [];
         let currentStage = 0;
         let tempCurrentScores = [];
+
+        const judgeNames = ["Mike", "Gatão", "Joyce", "Damy"];
 
         window.onload = function() {
             loadSavedData();
@@ -363,16 +486,16 @@
                 currentStage: currentStage,
                 tempCurrentScores: tempCurrentScores
             };
-            localStorage.setItem('dragVotingData', JSON.stringify(dataToSave));
+            localStorage.setItem('dragVotingData_4J_Secret', JSON.stringify(dataToSave));
         }
 
         function loadSavedData() {
-            const saved = localStorage.getItem('dragVotingData');
+            const saved = localStorage.getItem('dragVotingData_4J_Secret');
             if (saved) {
                 const parsed = JSON.parse(saved);
                 drags = parsed.drags || [];
                 currentStage = parsed.currentStage || 0;
-                tempCurrentScores = parsed.tempCurrentScores || drags.map(() => 0);
+                tempCurrentScores = parsed.tempCurrentScores || drags.map(() => ['', '', '', '']);
 
                 updateStageUI();
                 renderTags();
@@ -399,7 +522,7 @@
                 scores: [0, 0, 0, 0, 0]
             });
 
-            tempCurrentScores.push(0);
+            tempCurrentScores.push(['', '', '', '']);
             input.value = '';
 
             saveData();
@@ -431,14 +554,74 @@
             });
         }
 
-        function handleScoreInput(dragIndex, value) {
-            const val = parseFloat(value);
-            tempCurrentScores[dragIndex] = isNaN(val) ? 0 : val;
-            saveData();
-            renderTable(); // Atualiza a soma em tempo real
+        // Verifica se TODOS os 4 jurados preencheram uma nota válida
+        function isStageComplete(judgeScores) {
+            if (!judgeScores || judgeScores.length < 4) return false;
+            return judgeScores.every(v => v !== undefined && v !== null && v.toString().trim() !== '' && !isNaN(parseFloat(v)));
         }
 
-        // Descobre a maior nota de cada etapa para destacar
+        function getStageAverage(judgeScores) {
+            if (!isStageComplete(judgeScores)) return null;
+            const validScores = judgeScores.map(v => parseFloat(v));
+            const sum = validScores.reduce((a, b) => a + b, 0);
+            return Math.round((sum / validScores.length) * 100) / 100;
+        }
+
+        function handleJudgeInput(dragIndex, judgeIndex, inputEl) {
+            const val = inputEl.value;
+            if (!tempCurrentScores[dragIndex]) {
+                tempCurrentScores[dragIndex] = ['', '', '', ''];
+            }
+            tempCurrentScores[dragIndex][judgeIndex] = val;
+
+            // Se digitou algo válido, adiciona a classe que pinta de dourado e oculta o número
+            if (val.trim() !== '' && !isNaN(parseFloat(val))) {
+                inputEl.classList.add('has-value');
+            } else {
+                inputEl.classList.remove('has-value');
+            }
+
+            saveData();
+            updateSumsAndWinners();
+        }
+
+        function updateSumsAndWinners() {
+            const maxScores = getMaxScoresPerStage();
+            
+            drags.forEach((drag, index) => {
+                let sum = 0;
+                let hasPendingStageInSum = false;
+
+                for (let s = 0; s < 5; s++) {
+                    if (s < currentStage) {
+                        sum += drag.scores[s];
+                    } else if (s === currentStage) {
+                        const stageAvg = getStageAverage(tempCurrentScores[index]);
+                        if (stageAvg !== null) {
+                            sum += stageAvg;
+                        } else {
+                            hasPendingStageInSum = true;
+                        }
+                    }
+                }
+                
+                const row = document.querySelectorAll('#votingBody tr')[index];
+                if (row) {
+                    const sumCell = row.querySelector('.score-total');
+                    if (sumCell) {
+                        // Só mostra a soma se todas as notas da etapa atual já tiverem sido preenchidas
+                        if (hasPendingStageInSum && currentStage < 5) {
+                            sumCell.textContent = "-";
+                        } else {
+                            sumCell.textContent = Math.round(sum * 100) / 100;
+                        }
+                    }
+                }
+            });
+
+            renderFootWinners(maxScores);
+        }
+
         function getMaxScoresPerStage() {
             let maxScores = [-1, -1, -1, -1, -1];
             for (let s = 0; s < currentStage; s++) {
@@ -456,7 +639,7 @@
             const tfoot = document.getElementById('votingFoot');
             
             if (drags.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" style="color: #9ca3af;">Cadastre as drags para iniciar a votação.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" style="color: #6b21a8;">Cadastre as drags para iniciar a votação.</td></tr>';
                 tfoot.innerHTML = '';
                 return;
             }
@@ -468,58 +651,72 @@
                 const tr = document.createElement('tr');
                 let columnsHTML = `<td class="drag-name">${drag.name}</td>`;
                 let sum = 0;
+                let hasPendingStageInSum = false;
 
                 for (let s = 0; s < 5; s++) {
                     if (s < currentStage) {
                         const score = drag.scores[s];
                         sum += score;
-                        // Destaca em rosa se for a maior nota da etapa (e maior que zero)
                         const isHighest = (score === maxScores[s] && score > 0);
                         const scoreClass = isHighest ? 'score-highest' : 'score-normal';
 
                         columnsHTML += `<td class="${scoreClass}">${score}</td>`;
                     } else if (s === currentStage) {
-                        const currentTempScore = tempCurrentScores[index] || 0;
-                        sum += currentTempScore;
+                        const stageAvg = getStageAverage(tempCurrentScores[index]);
+                        if (stageAvg !== null) {
+                            sum += stageAvg;
+                        } else {
+                            hasPendingStageInSum = true;
+                        }
+                        
+                        const currentScores = tempCurrentScores[index] || ['', '', '', ''];
+
                         columnsHTML += `
                             <td>
-                                <input 
-                                    type="number" 
-                                    class="input-score" 
-                                    min="0" 
-                                    max="10" 
-                                    step="0.1" 
-                                    value="${tempCurrentScores[index]}" 
-                                    onchange="handleScoreInput(${index}, this.value)"
-                                />
+                                <div class="judges-grid">
+                                    ${[0, 1, 2, 3].map(j => {
+                                        const val = currentScores[j] !== undefined ? currentScores[j] : '';
+                                        const hasValClass = (val !== '' && !isNaN(parseFloat(val))) ? 'has-value' : '';
+                                        return `
+                                            <div class="judge-input-wrap">
+                                                <span class="judge-label">${judgeNames[j]}</span>
+                                                <input 
+                                                    type="number" 
+                                                    class="input-score-judge ${hasValClass}" 
+                                                    min="0" 
+                                                    max="10" 
+                                                    step="0.1" 
+                                                    value="${val}" 
+                                                    oninput="handleJudgeInput(${index}, ${j}, this)"
+                                                />
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
                             </td>`;
                     } else {
-                        columnsHTML += `<td style="color: #4b5563;">-</td>`;
+                        columnsHTML += `<td style="color: #8b5cf6;">-</td>`;
                     }
                 }
 
-                // Coluna de Soma Acumulada
-                const roundedSum = Math.round(sum * 100) / 100;
-                columnsHTML += `<td class="score-total">${roundedSum}</td>`;
+                const displaySum = hasPendingStageInSum ? "-" : (Math.round(sum * 100) / 100);
+                columnsHTML += `<td class="score-total">${displaySum}</td>`;
 
                 tr.innerHTML = columnsHTML;
                 tbody.appendChild(tr);
             });
 
-            // Renderizar Rodapé com as Vencedoras de Cada Etapa
             renderFootWinners(maxScores);
         }
 
-        // Renderiza o rodapé com a Vencedora de cada Etapa
         function renderFootWinners(maxScores) {
             const tfoot = document.getElementById('votingFoot');
-            let footHTML = `<tr><td style="font-weight: bold; color: var(--accent-pink); text-align: left;">🏆 Vencedora da Etapa:</td>`;
+            let footHTML = `<tr><td style="font-weight: bold; color: #6b21a8; text-align: left;">🏆 Vencedora da Etapa:</td>`;
 
             for (let s = 0; s < 5; s++) {
                 if (s < currentStage) {
                     const topScore = maxScores[s];
                     if (topScore > 0) {
-                        // Filtra quem teve a maior nota na etapa
                         const stageWinners = drags.filter(d => d.scores[s] === topScore);
                         
                         if (stageWinners.length === 1) {
@@ -533,7 +730,7 @@
                         } else {
                             footHTML += `
                                 <td>
-                                    <div class="winner-cell" style="color: var(--accent-gold);">
+                                    <div class="winner-cell" style="color: #b45309;">
                                         <span>Empate (${stageWinners.length})</span>
                                         <span class="score-tag">(${topScore} pts)</span>
                                     </div>
@@ -572,16 +769,23 @@
                 return;
             }
 
-            // Grava as notas temporárias na etapa atual
+            // Garante que todas as drags possuem as 4 notas digitadas antes de mudar de etapa
+            for (let i = 0; i < drags.length; i++) {
+                if (!isStageComplete(tempCurrentScores[i])) {
+                    alert(`A Drag "${drags[i].name}" ainda não possui as 4 notas dos jurados preenchidas nesta etapa!`);
+                    return;
+                }
+            }
+
             drags.forEach((drag, index) => {
-                drag.scores[currentStage] = tempCurrentScores[index];
+                drag.scores[currentStage] = getStageAverage(tempCurrentScores[index]);
             });
 
             if (currentStage < 4) {
                 currentStage++;
-                tempCurrentScores = drags.map(() => 0);
+                tempCurrentScores = drags.map(() => ['', '', '', '']);
             } else {
-                currentStage = 5; // Finalizado
+                currentStage = 5;
                 alert("Todas as 5 etapas foram concluídas! Clique em 'Revelar Grande Vencedora Geral'.");
             }
 
@@ -598,8 +802,14 @@
             }
 
             if (currentStage < 5) {
+                for (let i = 0; i < drags.length; i++) {
+                    if (!isStageComplete(tempCurrentScores[i])) {
+                        alert(`Preencha todas as notas antes de revelar a vencedora final! (Drag pendente: ${drags[i].name})`);
+                        return;
+                    }
+                }
                 drags.forEach((drag, index) => {
-                    drag.scores[currentStage] = tempCurrentScores[index];
+                    drag.scores[currentStage] = getStageAverage(tempCurrentScores[index]);
                 });
                 saveData();
             }
@@ -638,7 +848,7 @@
 
         function resetCompetition() {
             if (confirm("Tem certeza que deseja apagar todos os dados e reiniciar a votação do zero?")) {
-                localStorage.removeItem('dragVotingData');
+                localStorage.removeItem('dragVotingData_4J_Secret');
                 drags = [];
                 currentStage = 0;
                 tempCurrentScores = [];
